@@ -1,61 +1,250 @@
-<!doctype html>
-<html xmlns:th="http://www.thymeleaf.org">
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Orçamentos — Cadastro de Usuários</title>
+
+    <!-- Fontes e Ícones -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
     <style>
+        :root {
+            --bg-dark: #0d1117;
+            --card-bg: #181c24;
+            --accent: #11f0c0;
+            --primary: #1e90ff;
+            --text-light: #f3f4f6;
+            --text-muted: #c7cad1;
+            --danger: #ff4d4d;
+            --radius: 14px;
+        }
+
+        * { box-sizing: border-box; font-family: "Inter", sans-serif; }
         body {
-            text-align:center
+            margin: 0;
+            background: linear-gradient(-45deg, #0b0e13, #111722, #161d2c, #0a0d13);
+            background-size: 400% 400%;
+            animation: gradientMove 14s ease infinite;
+            color: var(--text-light);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        header {
+            width: 100%;
+            padding: 2rem 0;
+            text-align: center;
+            background: linear-gradient(90deg, #0f2733, #12313e, #0d2737);
+            border-bottom: 2px solid rgba(17, 240, 192, 0.3);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+        }
+
+        main {
+            width: 95%;
+            max-width: 900px;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        input {
+            width: 100%;
+            background: #1d2230;
+            color: #fff;
+            border: 1px solid #2c3242;
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 6px var(--accent);
+            outline: none;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.25s;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        .btn-primary { background-color: var(--primary); color: #fff; }
+        .btn-primary:hover { background-color: #1b7ed8; transform: translateY(-1px); }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px;
+        }
+
+        th {
+            background: #242a38;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+        }
+
+        tr:nth-child(even) { background: #1b202d; }
+        tr:hover { background: #272e3f; transition: 0.3s; }
+
+        .btn-edit, .btn-delete {
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            margin-right: 6px;
+        }
+
+        .btn-edit { background-color: #00d4aa; color: #fff; }
+        .btn-edit:hover { background-color: #00b893; }
+
+        .btn-delete { background-color: #ff4d4d; color: #fff; }
+        .btn-delete:hover { background-color: #e03c3c; }
+
+        footer {
+            margin: 2rem 0;
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-muted);
         }
     </style>
-    <title>usuario</title>
 </head>
 <body>
-    <h1>Cadastro de usuários</h1>
+<header>
+    <h1><i class="fa-solid fa-users"></i> Cadastro de Usuários</h1>
+</header>
+
+<main>
+    <h2><i class="fa-solid fa-user-plus"></i> Cadastrar Usuário</h2>
     <form id="usuarioForm" th:action="@{/usuarios}" th:object="${usuarioModel}" method="post">
-        <label>Nome do Usuário</label>
-        <input type="text" id="nomeProduto"  th:field="*{nomeUsuario}"><br>
-        <button id="salvarUsuario" type="submit">Salvar</button>
+        <div>
+            <label><i class="fa-solid fa-user"></i> Nome</label>
+            <input type="text" th:field="*{nomeUsuario}" placeholder="Digite o nome completo" required>
+        </div>
+        <div>
+            <label><i class="fa-solid fa-envelope"></i> Email</label>
+            <input type="email" th:field="*{email}" placeholder="usuario@email.com">
+        </div>
+        <div>
+            <label><i class="fa-solid fa-id-card"></i> CPF</label>
+            <input type="text" th:field="*{cpf}" placeholder="000.000.000-00">
+        </div>
+        <div>
+            <label><i class="fa-solid fa-phone"></i> Telefone</label>
+            <input type="text" th:field="*{telefone}" placeholder="(00) 00000-0000">
+        </div>
+        <div style="grid-column:1/-1;">
+            <label><i class="fa-solid fa-map-location-dot"></i> Endereço</label>
+            <input type="text" th:field="*{endereco}" placeholder="Rua, número, bairro, cidade">
+        </div>
+        <div style="grid-column:1/-1; text-align:center;">
+            <button class="btn btn-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> Salvar Usuário</button>
+        </div>
     </form>
-    <h2>Usuários Cadastrados</h2>
+
+    <h2><i class="fa-solid fa-list"></i> Usuários Cadastrados</h2>
     <table>
         <thead>
         <tr>
             <th>ID</th>
-            <th>Nome do Usuário</th>
+            <th>Nome</th>
+            <th>Email</th>
+            <th>CPF</th>
+            <th>Telefone</th>
+            <th>Ações</th>
         </tr>
         </thead>
         <tbody>
-        <tr th:each="usuario : ${usuarios}">
-            <td th:text="${usuario.id}"></td>
-            <td th:text="${usuario.nomeUsuario}"></td>
+        <tr th:each="u : ${usuarios}">
+            <td th:text="${u.id}"></td>
+            <td th:text="${u.nomeUsuario}"></td>
+            <td th:text="${u.email}"></td>
+            <td th:text="${u.cpf}"></td>
+            <td th:text="${u.telefone}"></td>
+            <td>
+                <a th:href="@{/usuarios/delete/{id}(id=${u.id})}" class="btn-delete"><i class="fa-solid fa-trash"></i> Excluir</a>
+            </td>
         </tr>
         </tbody>
     </table>
-    <script>
-        document.getElementById("usuarioForm").addEventListener("submit", function(event) {
-        event.preventDefault(); // Impede o envio padrão do formulário
+</main>
 
-        var form = event.target;
-        var formData = new FormData(form);
+<footer>© 2025 • Sistema de Orçamentos • Desenvolvido por Rogélio Claro</footer>
 
-        fetch(form.action, {
-            method: form.method,
-            body: formData
-        }).then(response => {
-            if (response.ok) {
-                window.location.href = "/usuarios/pesquisa";
-                alert("Salvo com sucesso");
-            } else {
-                console.error("Erro ao salvar o usuário");
-            }
-        }).catch(error => {
-            console.error("Erro ao salvar o usuário", error);
-            alert("Erro ao Salvar");
-        });
-    });
-    </script>
+<script>
+document.getElementById("usuarioForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.target;
+    const data = new FormData(form);
+    const response = await fetch(form.action, { method: form.method, body: data });
+    if (response.ok) {
+        alert("Usuário salvo com sucesso!");
+        window.location.href = "/usuarios";
+    } else {
+        alert("Erro ao salvar usuário.");
+    }
+});
+</script>
 </body>
 </html>
