@@ -30,6 +30,11 @@ public class OrcamentoModel implements Serializable {
     @JoinColumn(name="usuario_id", referencedColumnName="id")
     private UsuarioModel usuario;
 
+    // --- NOVA LINHA ADICIONADA ---
+    @ManyToOne
+    @JoinColumn(name="cliente_id", referencedColumnName="id")
+    private ClienteModel cliente;
+
     public void calcularIcms() {
         if (this.icmsEstados != null && this.valorOrcamento != null) {
             this.valorICMS = this.icmsEstados.getStrategy().calcular(this.valorOrcamento);
@@ -56,6 +61,9 @@ public class OrcamentoModel implements Serializable {
 
     public UsuarioModel getUsuario() { return usuario; }
     public void setUsuario(UsuarioModel usuario) { this.usuario = usuario; }
+
+    public ClienteModel getCliente() { return cliente; }
+    public void setCliente(ClienteModel cliente) { this.cliente = cliente; }
 
     @Override
     public boolean equals(Object o) {

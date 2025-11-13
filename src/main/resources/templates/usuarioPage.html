@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistema de Orçamentos — Cadastro de Usuários</title>
 
-    <!-- Fontes e Ícones -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
@@ -118,6 +117,7 @@
             box-shadow: 0 3px 6px rgba(0,0,0,0.2);
             font-size: 0.9rem;
             margin-top: 10px;
+            text-decoration: none; /* Adicionado para links */
         }
 
         .btn-primary { background-color: var(--primary); color: #fff; }
@@ -154,6 +154,7 @@
             border: none;
             cursor: pointer;
             margin-right: 6px;
+            text-decoration: none; /* Adicionado para links */
         }
 
         .btn-edit { background-color: #00d4aa; color: #fff; }
@@ -176,6 +177,11 @@
 </header>
 
 <main>
+
+    <div style="text-align: center; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid #2c3242;">
+        <a th:href="@{/clientes}" class="btn btn-primary" style="margin-top: 0;"><i class="fa-solid fa-briefcase"></i> Ir para Clientes</a>
+        <a th:href="@{/orcamentos}" class="btn btn-primary" style="margin-top: 0;"><i class="fa-solid fa-file-invoice-dollar"></i> Ir para Orçamentos</a>
+    </div>
     <h2><i class="fa-solid fa-user-plus"></i> Cadastrar Usuário</h2>
     <form id="usuarioForm" th:action="@{/usuarios}" th:object="${usuarioModel}" method="post">
         <div>
@@ -233,18 +239,35 @@
 <footer>© 2025 • Sistema de Orçamentos • Desenvolvido por Rogélio Claro</footer>
 
 <script>
-document.getElementById("usuarioForm").addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const form = event.target;
-    const data = new FormData(form);
-    const response = await fetch(form.action, { method: form.method, body: data });
-    if (response.ok) {
-        alert("Usuário salvo com sucesso!");
-        window.location.href = "/usuarios";
-    } else {
-        alert("Erro ao salvar usuário.");
-    }
-});
+    // Este script já existia no seu arquivo original e é específico para esta página.
+    document.getElementById("usuarioForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const form = event.target;
+        const data = new FormData(form);
+
+        // O fetch original estava incompleto, ajustei para um padrão mais robusto
+        try {
+            const response = await fetch(form.action, {
+                method: form.method,
+                body: new URLSearchParams(data) // Envia como 'form-urlencoded' que o Spring @ModelAttribute entende
+            });
+
+            if (response.ok) {
+                // Verifica se a resposta é um redirecionamento
+                if (response.redirected) {
+                    window.location.href = response.url; // Segue o redirecionamento
+                } else {
+                    // Se não houver redirecionamento (improvável no seu caso), recarrega a página
+                    window.location.href = "/usuarios";
+                }
+            } else {
+                alert("Erro ao salvar usuário.");
+            }
+        } catch (error) {
+            console.error("Erro ao enviar o formulário:", error);
+            alert("Erro de rede ao salvar usuário.");
+        }
+    });
 </script>
 </body>
 </html>
