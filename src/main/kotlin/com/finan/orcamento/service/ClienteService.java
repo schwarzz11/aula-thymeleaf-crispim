@@ -14,8 +14,21 @@ public class ClienteService {
     @Autowired
     private ClienteRepository clienteRepository;
 
-    public List<ClienteModel> buscarCliente() {
+    /**
+     * Busca todos os clientes.
+     */
+    public List<ClienteModel> buscarTodosClientes() {
         return clienteRepository.findAll();
+    }
+
+    /**
+     * Busca clientes pelo nome (busca parcial).
+     */
+    public List<ClienteModel> buscarClientePorNome(String nome) {
+        if (nome == null || nome.trim().isEmpty()) {
+            return List.of();
+        }
+        return clienteRepository.findByNomeContaining(nome);
     }
 
     public ClienteModel buscaId(Long id) {
@@ -28,15 +41,6 @@ public class ClienteService {
 
     public void deletaCliente(Long id) {
         clienteRepository.deleteById(id);
-    }
-
-    // --- GARANTA QUE ESTES MÉTODOS ESTÃO AQUI ---
-
-    /**
-     * Busca clientes pelo nome (busca parcial).
-     */
-    public List<ClienteModel> buscarClientePorNome(String nome) {
-        return clienteRepository.findByNomeContaining(nome);
     }
 
     /**

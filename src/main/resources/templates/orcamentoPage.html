@@ -1,435 +1,571 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sistema de Orçamentos — Gestão de Orçamentos</title>
-    <link
-            href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap"
-            rel="stylesheet"
-    />
-    <link
-            rel="stylesheet"
-            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
-    />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Orçamentos — Orçamentos</title>
+    <meta th:if="${success}" name="flash-success" th:content="${success}"/>
+    <meta th:if="${error}" name="flash-error" th:content="${error}"/>
+    <meta th:if="${info}" name="flash-info" th:content="${info}"/>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/common.css">
     <style>
-        /* (CSS Padrão) */
-        :root {
-          --bg-dark: #0d1117;
-          --card-bg: #181c24;
-          --accent: #11f0c0;
-          --primary: #1e90ff;
-          --text-light: #f3f4f6;
-          --text-muted: #c7cad1;
-          --danger: #ff4d4d;
-          --radius: 14px;
-        }
         * {
+            margin: 0;
+            padding: 0;
           box-sizing: border-box;
-          font-family: "Inter", sans-serif;
         }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1e293b;
+            --dark-light: #334155;
+            --dark-lighter: #475569;
+            --light: #f8fafc;
+            --text: #0f172a;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
         body {
-          margin: 0;
-          background: linear-gradient(-45deg, #0b0e13, #111722, #161d2c, #0a0d13);
-          background-size: 400% 400%;
-          animation: gradientMove 14s ease infinite;
-          color: var(--text-light);
-          display: flex;
-          flex-direction: column;
-          align-items: center;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
           min-height: 100vh;
+            padding: 2rem;
+            color: var(--text);
         }
-        @keyframes gradientMove {
-          0% {
-            background-position: 0% 50%;
-          }
-          50% {
-            background-position: 100% 50%;
-          }
-          100% {
-            background-position: 0% 50%;
-          }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
         }
-        header {
-          width: 100%;
-          padding: 2rem 0;
-          text-align: center;
-          background: linear-gradient(90deg, #0f2733, #12313e, #0d2737);
-          border-bottom: 2px solid rgba(17, 240, 192, 0.3);
-          box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
         }
-        header h1 {
-          font-size: 2rem;
-          font-weight: 600;
-          color: #ffffff;
-          letter-spacing: 0.5px;
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
         }
-        main {
-          width: 95%;
-          max-width: 1100px;
-          background: var(--card-bg);
-          border-radius: var(--radius);
+
+        .header h1 i {
+            color: var(--primary);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
           padding: 2rem;
-          margin: 2rem 0;
-          box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-lg);
         }
-        h2 {
-          text-align: center;
-          color: var(--accent);
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--dark);
           margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
         }
-        form {
+
+        .card-title i {
+            color: var(--primary);
+        }
+
+        .form-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
           gap: 1.5rem;
-          padding: 2rem;
-          background: linear-gradient(160deg, #1a1e2b 0%, #212738 100%);
-          border-radius: var(--radius);
-          box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3);
+            margin-bottom: 1.5rem;
         }
-        label {
+
+        .form-group {
           display: flex;
-          align-items: center;
-          gap: 8px;
-          font-weight: 600;
-          color: var(--text-light);
+            flex-direction: column;
         }
-        input,
-        select,
-        textarea {
-          width: 100%;
-          background: #1d2230;
-          color: #fff;
-          border: 1px solid #2c3242;
-          border-radius: 10px;
-          padding: 10px;
+
+        .form-group label {
+            font-weight: 500;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .form-group label i {
+            margin-right: 0.5rem;
+            color: var(--primary);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
           font-size: 1rem;
-          transition: 0.3s;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+            background: white;
+            color: var(--text);
         }
-        input:focus,
-        select:focus,
-        textarea:focus {
-          border-color: var(--accent);
-          box-shadow: 0 0 6px var(--accent);
+
+        .form-group input:hover,
+        .form-group select:hover,
+        .form-group textarea:hover {
+            border-color: var(--primary-light);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
           outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
         }
+
+        .form-group select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236366f1' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+            background-position: right 0.75rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+        }
+
+        .form-group select option {
+            background: white;
+            color: var(--text);
+            padding: 0.5rem;
+        }
+
+        .form-group input[readonly] {
+            background: var(--light);
+            cursor: not-allowed;
+        }
+
+        .form-section {
+            grid-column: 1 / -1;
+            background: var(--light);
+            padding: 1.5rem;
+            border-radius: 16px;
+            margin-top: 1rem;
+        }
+
+        .form-section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-section-title i {
+            color: var(--primary);
+        }
+
         .btn {
+            padding: 0.875rem 1.75rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
           display: inline-flex;
           align-items: center;
-          justify-content: center;
-          gap: 6px;
-          border: none;
-          border-radius: 8px;
-          padding: 10px 18px;
-          font-weight: 600;
-          cursor: pointer;
-          transition: 0.25s;
-          box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
-          font-size: 0.9rem;
-          margin: 4px;
+            gap: 0.5rem;
           text-decoration: none;
+            box-shadow: var(--shadow);
         }
+
         .btn-primary {
-          background-color: var(--primary);
-          color: #fff;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
         }
+
         .btn-primary:hover {
-          background-color: #1b7ed8;
-          transform: translateY(-1px);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
         }
-        .btn-edit {
-          background-color: #00d4aa;
-          color: #fff;
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
         }
-        .btn-edit:hover {
-          background-color: #00b893;
+
+        .btn-secondary:hover {
+            background: #059669;
+            transform: translateY(-2px);
         }
-        .btn-delete {
-          background-color: #ff4d4d;
-          color: #fff;
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
         }
-        .btn-delete:hover {
-          background-color: #e03c3c;
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
         }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+        }
+
+        .search-container {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            background: var(--light);
+            padding: 1.25rem;
+            border-radius: 16px;
+            border: 2px solid var(--border);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .search-container input {
+            flex: 1;
+            min-width: 250px;
+            margin: 0;
+            border: 2px solid var(--border);
+            background: white;
+            padding: 0.875rem 1rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-container input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .search-container .btn {
+            margin: 0;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 16px;
+            border: 2px solid var(--border);
+        }
+
         table {
           width: 100%;
           border-collapse: collapse;
-          margin-top: 1.5rem;
-          border-radius: 10px;
-          overflow: hidden;
-        }
-        th,
-        td {
-          text-align: left;
-          padding: 12px;
-        }
-        th {
-          background: #242a38;
-          color: var(--text-muted);
-          text-transform: uppercase;
-          font-size: 0.8rem;
-        }
-        tr:nth-child(even) {
-          background: #1b202d;
-        }
-        tr:hover {
-          background: #272e3f;
-          transition: 0.3s;
-        }
-        footer {
-          margin: 2rem 0;
-          text-align: center;
-          font-size: 0.9rem;
-          color: var(--text-muted);
+            background: white;
         }
 
-        /* Estilo para os resultados da busca de cliente */
-        .cliente-result-item {
-          padding: 10px;
+        thead {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        }
+
+        thead th {
+            padding: 1rem;
+            text-align: left;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+          text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: var(--light);
+        }
+
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        tbody td {
+            padding: 1rem;
+            color: var(--dark);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            border-radius: 8px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .result-item {
+            padding: 0.75rem;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            margin: 0.25rem 0;
+        }
+
+        .result-item:hover {
+            background: var(--light);
+        }
+
+        .result-container {
+            position: relative;
+        }
+
+        .result-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            margin-top: 0.5rem;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 10;
+            display: none;
+        }
+
+        .empty-state {
+          text-align: center;
+            padding: 3rem;
+            color: var(--text-light);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--border);
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .radio-option {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
           cursor: pointer;
-          border-bottom: 1px solid #2c3242;
+            transition: all 0.3s ease;
+            text-align: center;
         }
-        .cliente-result-item:last-child {
-          border-bottom: none;
+
+        .radio-option input[type="radio"] {
+            margin-right: 0.5rem;
         }
-        .cliente-result-item:hover {
-          background-color: #2c3242;
+
+        .radio-option:hover {
+            border-color: var(--primary-light);
+        }
+
+        .radio-option.selected {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
-
-<body>
-<header>
-    <h1>
-        <i class="fa-solid fa-file-invoice-dollar"></i> Gestão de Orçamentos
-    </h1>
-</header>
-
-<main id="orcamentoArea">
-    <div
-            style="
-          text-align: center;
-          margin-bottom: 2rem;
-          padding-bottom: 1.5rem;
-          border-bottom: 1px solid #2c3242;
-        "
-    >
-        <a th:href="@{/usuarios}" class="btn btn-primary" style="margin-top: 0"
-        ><i class="fa-solid fa-users"></i> Ir para Usuários</a
-        >
-        <a th:href="@{/clientes}" class="btn btn-primary" style="margin-top: 0"
-        ><i class="fa-solid fa-briefcase"></i> Ir para Clientes</a
-        >
-    </div>
-
-    <h2><i class="fa-solid fa-clipboard-list"></i> Cadastro de Orçamento</h2>
-
-    <form
-            th:action="@{/orcamentos}"
-            th:object="${orcamentoModel}"
-            method="post"
-    >
-        <input type="hidden" th:field="*{id}" />
-
-        <div>
-            <label><i class="fa-solid fa-user"></i> Usuário (Funcionário)</label>
-            <select id="usuarioSelect" th:field="*{usuario.id}">
-                <option value="">Selecione um usuário</option>
-                <option
-                        th:each="u : ${usuarios}"
-                        th:value="${u.id}"
-                        th:text="${u.nomeUsuario}"
-                ></option>
-            </select>
+<body th:attr="data-flash-success=${success}, data-flash-error=${error}, data-flash-info=${info}">
+    <div class="container">
+        <div class="header">
+            <h1><i class="fa-solid fa-file-invoice-dollar"></i> Gestão de Orçamentos</h1>
+            <div class="nav-buttons">
+                <a th:href="@{/usuarios}" class="btn btn-primary"><i class="fa-solid fa-users"></i> Usuários</a>
+                <a th:href="@{/clientes}" class="btn btn-primary"><i class="fa-solid fa-briefcase"></i> Clientes</a>
         </div>
-        <div>
-            <label><i class="fa-solid fa-envelope"></i> Email (Usuário)</label>
-            <input
-                    type="text"
-                    id="emailUsuario"
-                    placeholder="Email do usuário"
-                    readonly
-                    style="background-color: #2c3242"
-            />
-        </div>
-        <div>
-            <label><i class="fa-solid fa-id-card"></i> CPF (Usuário)</label>
-            <input
-                    type="text"
-                    id="cpfUsuario"
-                    placeholder="CPF do usuário"
-                    readonly
-                    style="background-color: #2c3242"
-            />
-        </div>
-        <div>
-            <label><i class="fa-solid fa-phone"></i> Telefone (Usuário)</label>
-            <input
-                    type="text"
-                    id="telefoneUsuario"
-                    placeholder="Telefone do usuário"
-                    readonly
-                    style="background-color: #2c3242"
-            />
-        </div>
-        <div style="grid-column: 1/-1">
-            <label
-            ><i class="fa-solid fa-map-location-dot"></i> Endereço
-                (Usuário)</label
-            >
-            <input
-                    type="text"
-                    id="enderecoUsuario"
-                    placeholder="Endereço do usuário"
-                    readonly
-                    style="background-color: #2c3242"
-            />
         </div>
 
-        <div
-                style="
-            grid-column: 1/-1;
-            background: #1a1e2b;
-            padding: 1rem;
-            border-radius: 10px;
-            border: 1px solid #2c3242;
-          "
-        >
-            <label><i class="fa-solid fa-briefcase"></i> Pesquisar Cliente</label>
-            <div style="display: flex; gap: 10px; margin-bottom: 10px">
-                <input
-                        type="text"
-                        id="clienteSearchTerm"
-                        placeholder="Digite o nome do cliente"
-                        style="flex-grow: 1; margin-top: 0"
-                />
-                <button
-                        type="button"
-                        id="searchClienteButton"
-                        class="btn btn-primary"
-                        style="margin-top: 0; flex-shrink: 0"
-                >
-                    <i class="fa-solid fa-search"></i> Pesquisar
-                </button>
+        <div class="card">
+            <h2 class="card-title"><i class="fa-solid fa-clipboard-list"></i> Cadastro de Orçamento</h2>
+            <form id="orcamentoForm" th:action="@{/orcamentos}" th:object="${orcamentoModel}" method="post">
+                <input type="hidden" th:field="*{id}">
+
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label><i class="fa-solid fa-hand-pointer"></i> Tipo de Orçamento</label>
+                    <div class="radio-group">
+                        <label class="radio-option" id="optionCliente">
+                            <input type="radio" name="tipoOrcamento" value="cliente" id="tipoCliente">
+                            <i class="fa-solid fa-briefcase"></i> Para Cliente
+                        </label>
+                        <label class="radio-option" id="optionFuncionario">
+                            <input type="radio" name="tipoOrcamento" value="funcionario" id="tipoFuncionario">
+                            <i class="fa-solid fa-user-tie"></i> Para Funcionário
+                        </label>
             </div>
-
-            <div
-                    id="clienteSearchResults"
-                    style="
-              margin-top: 10px;
-              border-radius: 8px;
-              max-height: 150px;
-              overflow-y: auto;
-              background: #1d2230;
-            "
-            >
-            </div>
-
-            <input type="hidden" id="clienteIdInput" th:field="*{cliente.id}" />
-
-            <div
-                    id="clienteSelecionadoInfo"
-                    th:style="${orcamentoModel.cliente != null ? 'display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 10px;' : 'display: none; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 10px;'}"
-            >
-                <div>
-                    <label
-                    ><i class="fa-solid fa-user-check"></i> Nome (Cliente)</label
-                    >
-                    <input
-                            type="text"
-                            id="nomeCliente"
-                            readonly
-                            style="background-color: #2c3242"
-                            th:value="${orcamentoModel.cliente?.nome}"
-                    />
                 </div>
-                <div>
+
+                <div id="secaoCliente" style="display: none; grid-column: 1 / -1;">
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <i class="fa-solid fa-briefcase"></i> Dados do Cliente
+                        </div>
+                        <div class="form-group result-container">
+                            <label><i class="fa-solid fa-user"></i> Buscar Cliente</label>
+                            <input type="text" id="clienteSearchTerm" placeholder="Digite o nome do cliente">
+                            <div id="clienteSearchResults" class="result-list"></div>
+                            <input type="hidden" id="clienteIdInput" th:field="*{cliente.id}">
+                        </div>
+                        <div id="clienteSelecionadoInfo" style="display: none; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 2px solid var(--border);">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label><i class="fa-solid fa-user-check"></i> Nome (Cliente)</label>
+                                    <input type="text" id="nomeCliente" readonly>
+                                </div>
+                                <div class="form-group">
                     <label><i class="fa-solid fa-id-card"></i> CPF (Cliente)</label>
-                    <input
-                            type="text"
-                            id="cpfCliente"
-                            readonly
-                            style="background-color: #2c3242"
-                            th:value="${orcamentoModel.cliente?.cpf}"
-                    />
+                                    <input type="text" id="cpfCliente" readonly>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="secaoFuncionario" style="display: none; grid-column: 1 / -1;">
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <i class="fa-solid fa-user-tie"></i> Dados do Funcionário
+                        </div>
+                        <div class="form-group result-container">
+                            <label><i class="fa-solid fa-user"></i> Buscar Funcionário</label>
+                            <input type="text" id="usuarioSearchTerm" placeholder="Digite o nome do funcionário">
+                            <div id="usuarioSearchResults" class="result-list"></div>
+                            <input type="hidden" id="usuarioIdInput" th:field="*{usuario.id}">
+                        </div>
+                        <div id="usuarioSelecionadoInfo" style="display: none; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 2px solid var(--border);">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label><i class="fa-solid fa-user-check"></i> Nome (Funcionário)</label>
+                                    <input type="text" id="nomeUsuario" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fa-solid fa-envelope"></i> Email (Funcionário)</label>
+                                    <input type="text" id="emailUsuario" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fa-solid fa-id-card"></i> CPF (Funcionário)</label>
+                                    <input type="text" id="cpfUsuario" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fa-solid fa-phone"></i> Telefone (Funcionário)</label>
+                                    <input type="text" id="telefoneUsuario" readonly>
+                                </div>
                 </div>
             </div>
         </div>
-        <div>
-            <label><i class="fa-solid fa-coins"></i> Valor do Orçamento</label>
-            <input
-                    type="number"
-                    step="0.01"
-                    id="valorOrcamento"
-                    th:field="*{valorOrcamento}"
-                    required
-            />
         </div>
 
-        <div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-calendar"></i> Data do Orçamento</label>
+                        <input type="date" id="dataOrcamento" th:field="*{dataOrcamento}">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fa-solid fa-coins"></i> Valor do Orçamento</label>
+                        <input type="number" step="0.01" id="valorOrcamento" th:field="*{valorOrcamento}" required>
+                    </div>
+                    <div class="form-group">
             <label><i class="fa-solid fa-flag"></i> Estado (ICMS)</label>
             <select id="icmsEstados" th:field="*{icmsEstados}" required>
                 <option value="">Selecione</option>
-                <option value="ICMS_MG">Minas Gerais</option>
-                <option value="ICMS_SP">São Paulo</option>
-                <option value="ICMS_RJ">Rio de Janeiro</option>
+                            <option value="ICMS_MG">Minas Gerais (18%)</option>
+                            <option value="ICMS_SP">São Paulo (12%)</option>
+                            <option value="ICMS_RJ">Rio de Janeiro (15%)</option>
             </select>
         </div>
-
-        <div>
+                    <div class="form-group">
             <label><i class="fa-solid fa-percent"></i> Valor ICMS</label>
-            <input type="text" id="valorICMS" readonly th:field="*{valorICMS}" />
+                        <input type="text" id="valorICMS" readonly th:field="*{valorICMS}">
         </div>
-
-        <div>
+                    <div class="form-group">
             <label><i class="fa-solid fa-wallet"></i> Valor Total</label>
-            <input type="text" id="valorTotal" readonly />
+                        <input type="text" id="valorTotal" readonly>
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label><i class="fa-solid fa-file-lines"></i> Descrição do Orçamento</label>
+                        <textarea id="descricaoOrcamento" th:field="*{descricao}" placeholder="Descreva o serviço, itens ou detalhes do orçamento" rows="4"></textarea>
+                    </div>
         </div>
 
-        <div style="grid-column: 1/-1">
-            <label
-            ><i class="fa-solid fa-file-lines"></i> Descrição do
-                Orçamento</label
-            >
-            <textarea
-                    id="descricaoOrcamento"
-                    th:field="*{descricao}"
-                    placeholder="Descreva o serviço, itens ou detalhes do orçamento"
-                    rows="4"
-            ></textarea>
+                <div style="text-align: center; margin-top: 1.5rem;">
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Salvar Orçamento</button>
+                    <button type="button" onclick="gerarPDF()" class="btn btn-secondary"><i class="fa-solid fa-file-pdf"></i> Gerar PDF</button>
+                    <button type="button" onclick="gerarImagem()" class="btn btn-warning"><i class="fa-solid fa-image"></i> Gerar Imagem</button>
         </div>
-        <div style="grid-column: 1/-1">
-            <label><i class="fa-solid fa-briefcase"></i> Tipo de Orçamento</label>
-            <select id="tipoOrcamento">
-                <option>Residencial</option>
-                <option>Comercial</option>
-                <option>Industrial</option>
-                <option>Outros</option>
-            </select>
+            </form>
         </div>
-        <div id="outroTipoContainer" style="display: none; grid-column: 1/-1">
-            <label><i class="fa-solid fa-pen"></i> Especifique o tipo</label>
-            <input
-                    type="text"
-                    id="outroTipoInput"
-                    placeholder="Digite o tipo de orçamento"
-            />
-        </div>
-        <div style="grid-column: 1/-1; text-align: center">
-            <button class="btn btn-primary" type="submit">
-                <i class="fa-solid fa-floppy-disk"></i> Salvar Orçamento
-            </button>
-            <button class="btn btn-edit" type="button" onclick="gerarPDF()">
-                <i class="fa-solid fa-file-pdf"></i> Gerar PDF
-            </button>
-            <button class="btn btn-delete" type="button" onclick="gerarImagem()">
-                <i class="fa-solid fa-image"></i> Gerar Imagem
-            </button>
-        </div>
-    </form>
 
-    <h2><i class="fa-solid fa-list"></i> Orçamentos Cadastrados</h2>
-    <table>
+        <div class="card">
+            <h2 class="card-title"><i class="fa-solid fa-list"></i> Orçamentos Cadastrados</h2>
+            <div class="search-container">
+                <input type="text" id="buscaOrcamento" placeholder="Buscar orçamento por descrição...">
+                <button type="button" id="buscarOrcamentoBtn" class="btn btn-primary"><i class="fa-solid fa-search"></i> Buscar</button>
+                <button type="button" id="limparBuscaOrcamentoBtn" class="btn btn-secondary"><i class="fa-solid fa-times"></i> Limpar</button>
+            </div>
+            <div class="table-container">
+                <table id="orcamentosTable">
         <thead>
         <tr>
             <th>ID</th>
@@ -442,59 +578,289 @@
             <th>Ações</th>
         </tr>
         </thead>
-        <tbody>
+                    <tbody id="orcamentosTableBody">
         <tr th:each="orc : ${orcamentos}">
             <td th:text="${orc.id}"></td>
-            <td
-                    th:text="${orc.usuario != null ? orc.usuario.nomeUsuario : 'N/A'}"
-            ></td>
-            <td
-                    th:text="${orc.cliente != null ? orc.cliente.nome : 'N/A'}"
-            ></td>
+                            <td th:text="${orc.usuario != null ? orc.usuario.nomeUsuario : 'N/A'}"></td>
+                            <td th:text="${orc.cliente != null ? orc.cliente.nome : 'N/A'}"></td>
             <td th:text="${orc.icmsEstados}"></td>
             <td th:text="${orc.valorOrcamento}"></td>
             <td th:text="${orc.valorICMS}"></td>
-            <td
-                    th:with="valorBase=${orc.valorOrcamento != null ? orc.valorOrcamento : 0}, valorIcms=${orc.valorICMS != null ? orc.valorICMS : 0}"
-                    th:text="${#numbers.formatDecimal(valorBase + valorIcms, 1, 2)}"
-            ></td>
-            <td>
-                <a
-                        th:href="@{/orcamentos/editar/{id}(id=${orc.id})}"
-                        class="btn-edit"
-                ><i class="fa-solid fa-pen-to-square"></i> Editar</a
-                >
-                <a
-                        th:href="@{/orcamentos/delete/{id}(id=${orc.id})}"
-                        class="btn-delete"
-                ><i class="fa-solid fa-trash"></i> Excluir</a
-                >
+                            <td th:with="valorBase=${orc.valorOrcamento != null ? orc.valorOrcamento : 0}, valorIcms=${orc.valorICMS != null ? orc.valorICMS : 0}" th:text="${#numbers.formatDecimal(valorBase + valorIcms, 1, 2)}"></td>
+                            <td>
+                                <div class="btn-group">
+                                    <a th:href="@{/orcamentos/editar/{id}(id=${orc.id})}" class="btn btn-warning btn-sm"><i class="fa-solid fa-pen-to-square"></i> Editar</a>
+                                    <a th:href="@{/orcamentos/delete/{id}(id=${orc.id})}" class="btn btn-danger btn-sm delete-btn" 
+                                       th:attr="data-nome=${'Orçamento #' + orc.id}"
+                                       onclick="return confirmDelete(event, this.dataset.nome)">
+                                        <i class="fa-solid fa-trash"></i> Excluir
+                                    </a>
+                                </div>
             </td>
         </tr>
         </tbody>
     </table>
-</main>
-
-<footer>
-    © 2025 • Sistema de Orçamentos • Desenvolvido por Rogélio Claro
-</footer>
+            </div>
+        </div>
+    </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="/js/common.js"></script>
+    <script th:inline="javascript">
+        (function initFlashMessages() {
+            function sanitize(value) {
+                if (!value) return '';
+                const trimmed = value.trim();
+                if (!trimmed || trimmed === 'null' || trimmed === 'undefined') {
+                    return '';
+                }
+                return trimmed;
+            }
 
-<script>
-    // --- Lógica de JS existente ---
+            function getDatasetValue(key) {
+                if (!document.body || !document.body.dataset) return '';
+                return sanitize(document.body.dataset[key]);
+            }
+
+            function getMetaValue(name) {
+                const meta = document.querySelector(`meta[name="${name}"]`);
+                return sanitize(meta ? meta.getAttribute('content') : '');
+            }
+
+            function showFlashMessages() {
+                if (typeof Toast === 'undefined') {
+                    setTimeout(showFlashMessages, 100);
+                    return;
+                }
+
+                const successMessage = getDatasetValue('flashSuccess') || getMetaValue('flash-success');
+                const errorMessage = getDatasetValue('flashError') || getMetaValue('flash-error');
+                const infoMessage = getDatasetValue('flashInfo') || getMetaValue('flash-info');
+
+                if (successMessage) Toast.success(successMessage);
+                if (errorMessage) Toast.error(errorMessage);
+                if (infoMessage) Toast.info(infoMessage);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', showFlashMessages);
+            } else {
+                showFlashMessages();
+            }
+        })();
+
+        // Aguardar DOM carregar
+        document.addEventListener("DOMContentLoaded", function() {
+            // Seleção de tipo de orçamento
+            const tipoCliente = document.getElementById("tipoCliente");
+            const tipoFuncionario = document.getElementById("tipoFuncionario");
+            const secaoCliente = document.getElementById("secaoCliente");
+            const secaoFuncionario = document.getElementById("secaoFuncionario");
+            const optionCliente = document.getElementById("optionCliente");
+            const optionFuncionario = document.getElementById("optionFuncionario");
+
+            // Função para alternar entre cliente e funcionário
+            function toggleTipoOrcamento(tipo) {
+                if (tipo === "cliente") {
+                    if (secaoCliente) secaoCliente.style.display = "block";
+                    if (secaoFuncionario) secaoFuncionario.style.display = "none";
+                    if (optionCliente) optionCliente.classList.add("selected");
+                    if (optionFuncionario) optionFuncionario.classList.remove("selected");
+                    // Limpar campos de funcionário
+                    const usuarioIdInput = document.getElementById("usuarioIdInput");
+                    const usuarioSelecionadoInfo = document.getElementById("usuarioSelecionadoInfo");
+                    if (usuarioIdInput) usuarioIdInput.value = "";
+                    if (usuarioSelecionadoInfo) usuarioSelecionadoInfo.style.display = "none";
+                } else if (tipo === "funcionario") {
+                    if (secaoFuncionario) secaoFuncionario.style.display = "block";
+                    if (secaoCliente) secaoCliente.style.display = "none";
+                    if (optionFuncionario) optionFuncionario.classList.add("selected");
+                    if (optionCliente) optionCliente.classList.remove("selected");
+                    // Limpar campos de cliente
+                    const clienteIdInput = document.getElementById("clienteIdInput");
+                    const clienteSelecionadoInfo = document.getElementById("clienteSelecionadoInfo");
+                    if (clienteIdInput) clienteIdInput.value = "";
+                    if (clienteSelecionadoInfo) clienteSelecionadoInfo.style.display = "none";
+                }
+            }
+
+            if (tipoCliente) {
+                tipoCliente.addEventListener("change", () => {
+                    if (tipoCliente.checked) {
+                        toggleTipoOrcamento("cliente");
+                    }
+                });
+                
+                // Adicionar click no label também
+                if (optionCliente) {
+                    optionCliente.addEventListener("click", (e) => {
+                        // Se clicou no label mas não no input, simular o click no input
+                        if (e.target !== tipoCliente && e.target.tagName !== 'INPUT' && e.target.tagName !== 'I') {
+                            tipoCliente.checked = true;
+                            tipoCliente.dispatchEvent(new Event('change', { bubbles: true }));
+                            toggleTipoOrcamento("cliente");
+                        }
+                    });
+                }
+            }
+
+            if (tipoFuncionario) {
+                tipoFuncionario.addEventListener("change", () => {
+                    if (tipoFuncionario.checked) {
+                        toggleTipoOrcamento("funcionario");
+                    }
+                });
+                
+                // Adicionar click no label também
+                if (optionFuncionario) {
+                    optionFuncionario.addEventListener("click", (e) => {
+                        // Se clicou no label mas não no input, simular o click no input
+                        if (e.target !== tipoFuncionario && e.target.tagName !== 'INPUT' && e.target.tagName !== 'I') {
+                            tipoFuncionario.checked = true;
+                            tipoFuncionario.dispatchEvent(new Event('change', { bubbles: true }));
+                            toggleTipoOrcamento("funcionario");
+                        }
+                    });
+                }
+            }
+            
+            // Debug: Verificar se os elementos existem
+            console.log("Radio buttons carregados:", {
+                tipoCliente: !!tipoCliente,
+                tipoFuncionario: !!tipoFuncionario,
+                secaoCliente: !!secaoCliente,
+                secaoFuncionario: !!secaoFuncionario
+            });
+
+            // Busca de cliente com debounce
+            const clienteSearchTerm = document.getElementById("clienteSearchTerm");
+            const clienteSearchResults = document.getElementById("clienteSearchResults");
+            
+            if (clienteSearchTerm && clienteSearchResults) {
+                const buscarClientesOrcamento = debounce(async (termo) => {
+                    if (termo.length < 2) {
+                        clienteSearchResults.style.display = "none";
+                        return;
+                    }
+                    try {
+                        const response = await fetch(`/clientes/buscarpornome?nome=${encodeURIComponent(termo)}`);
+                        if (!response.ok) throw new Error("Erro ao buscar clientes");
+                        const clientes = await response.json();
+                        
+                        clienteSearchResults.innerHTML = "";
+                        if (clientes.length === 0) {
+                            clienteSearchResults.innerHTML = "<div style='padding: 1rem; color: var(--text-light);'>Nenhum cliente encontrado.</div>";
+                            clienteSearchResults.style.display = "block";
+                            return;
+                        }
+                        
+                        const clienteIdInput = document.getElementById("clienteIdInput");
+                        const nomeCliente = document.getElementById("nomeCliente");
+                        const cpfCliente = document.getElementById("cpfCliente");
+                        const clienteSelecionadoInfo = document.getElementById("clienteSelecionadoInfo");
+                        
+                        clientes.forEach(c => {
+                            const div = document.createElement("div");
+                            div.className = "result-item";
+                            div.innerHTML = `${c.nome} ${c.cpf ? '(CPF: ' + c.cpf + ')' : ''}`;
+                            div.onclick = () => {
+                                if (clienteIdInput) clienteIdInput.value = c.id;
+                                if (nomeCliente) nomeCliente.value = c.nome || "";
+                                if (cpfCliente) cpfCliente.value = c.cpf || "";
+                                if (clienteSelecionadoInfo) {
+                                    clienteSelecionadoInfo.style.display = "block";
+                                    clienteSelecionadoInfo.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                                }
+                                clienteSearchResults.style.display = "none";
+                                clienteSearchTerm.value = "";
+                            };
+                            clienteSearchResults.appendChild(div);
+                        });
+                        clienteSearchResults.style.display = "block";
+                    } catch (error) {
+                        console.error("Erro na busca:", error);
+                        Toast.error("Erro ao buscar clientes");
+                    }
+                }, 300);
+
+                clienteSearchTerm.addEventListener("input", (e) => {
+                    buscarClientesOrcamento(e.target.value.trim());
+                });
+            }
+
+            // Busca de usuário/funcionário com debounce
+            const usuarioSearchTerm = document.getElementById("usuarioSearchTerm");
+            const usuarioSearchResults = document.getElementById("usuarioSearchResults");
+            
+            if (usuarioSearchTerm && usuarioSearchResults) {
+                const buscarUsuariosOrcamento = debounce(async (termo) => {
+                    if (termo.length < 2) {
+                        usuarioSearchResults.style.display = "none";
+                        return;
+                    }
+                    try {
+                        const response = await fetch(`/usuarios/buscarpornome?nome=${encodeURIComponent(termo)}`);
+                        if (!response.ok) throw new Error("Erro ao buscar usuários");
+                        const usuarios = await response.json();
+                        
+                        usuarioSearchResults.innerHTML = "";
+                        if (usuarios.length === 0) {
+                            usuarioSearchResults.innerHTML = "<div style='padding: 1rem; color: var(--text-light);'>Nenhum funcionário encontrado.</div>";
+                            usuarioSearchResults.style.display = "block";
+                            return;
+                        }
+                        
+                        const usuarioIdInput = document.getElementById("usuarioIdInput");
+                        const nomeUsuario = document.getElementById("nomeUsuario");
+                        const emailUsuario = document.getElementById("emailUsuario");
+                        const cpfUsuario = document.getElementById("cpfUsuario");
+                        const telefoneUsuario = document.getElementById("telefoneUsuario");
+                        const usuarioSelecionadoInfo = document.getElementById("usuarioSelecionadoInfo");
+                        
+                        usuarios.forEach(u => {
+                            const div = document.createElement("div");
+                            div.className = "result-item";
+                            div.innerHTML = `${u.nomeUsuario} ${u.email ? '(' + u.email + ')' : ''}`;
+                            div.onclick = () => {
+                                if (usuarioIdInput) usuarioIdInput.value = u.id;
+                                if (nomeUsuario) nomeUsuario.value = u.nomeUsuario || "";
+                                if (emailUsuario) emailUsuario.value = u.email || "";
+                                if (cpfUsuario) cpfUsuario.value = u.cpf || "";
+                                if (telefoneUsuario) telefoneUsuario.value = u.telefone || "";
+                                if (usuarioSelecionadoInfo) {
+                                    usuarioSelecionadoInfo.style.display = "block";
+                                    usuarioSelecionadoInfo.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                                }
+                                usuarioSearchResults.style.display = "none";
+                                usuarioSearchTerm.value = "";
+                            };
+                            usuarioSearchResults.appendChild(div);
+                        });
+                        usuarioSearchResults.style.display = "block";
+                    } catch (error) {
+                        console.error("Erro na busca:", error);
+                        Toast.error("Erro ao buscar funcionários");
+                    }
+                }, 300);
+
+                usuarioSearchTerm.addEventListener("input", (e) => {
+                    buscarUsuariosOrcamento(e.target.value.trim());
+                });
+            }
+
+
+            // Cálculo de ICMS
     const valorOrcamento = document.getElementById("valorOrcamento");
     const icmsEstados = document.getElementById("icmsEstados");
     const valorICMS = document.getElementById("valorICMS");
     const valorTotal = document.getElementById("valorTotal");
-    const tipoOrcamento = document.getElementById("tipoOrcamento");
-    const outroContainer = document.getElementById("outroTipoContainer");
-    const usuarioSelect = document.getElementById("usuarioSelect");
 
     const icmsRates = { ICMS_MG: 0.18, ICMS_SP: 0.12, ICMS_RJ: 0.15 };
 
     function calcularICMS() {
+                if (!valorOrcamento || !icmsEstados || !valorICMS || !valorTotal) return;
+                
       const valor = parseFloat(valorOrcamento.value);
       const estado = icmsEstados.value;
       if (!valor || !estado || !icmsRates[estado]) {
@@ -507,145 +873,179 @@
       valorTotal.value = (valor + icms).toFixed(2);
     }
 
-    document.addEventListener("DOMContentLoaded", (event) => {
-      const valor = parseFloat(valorOrcamento.value);
-      const icms = parseFloat(valorICMS.value);
+            if (valorOrcamento) valorOrcamento.addEventListener("input", calcularICMS);
+            if (icmsEstados) icmsEstados.addEventListener("change", calcularICMS);
+
+            // Preencher valores ao carregar página (edição)
+            const valor = valorOrcamento ? parseFloat(valorOrcamento.value) : NaN;
+            const icms = valorICMS ? parseFloat(valorICMS.value) : NaN;
       if (!isNaN(valor) && !isNaN(icms)) {
-        valorTotal.value = (valor + icms).toFixed(2);
-      }
-    });
+                if (valorTotal) valorTotal.value = (valor + icms).toFixed(2);
+            }
+            
+            // Definir data padrão se não tiver data
+            const dataOrcamentoInput = document.getElementById("dataOrcamento");
+            if (dataOrcamentoInput && !dataOrcamentoInput.value) {
+                const hoje = new Date().toISOString().split('T')[0];
+                dataOrcamentoInput.value = hoje;
+            }
+            
+            // Verificar se tem cliente ou usuário pre-selecionado
+            const clienteIdInput = document.getElementById("clienteIdInput");
+            const usuarioIdInput = document.getElementById("usuarioIdInput");
+            const clienteSelecionadoInfo = document.getElementById("clienteSelecionadoInfo");
+            const usuarioSelecionadoInfo = document.getElementById("usuarioSelecionadoInfo");
+            
+            if (clienteIdInput && clienteIdInput.value && tipoCliente) {
+                tipoCliente.checked = true;
+                toggleTipoOrcamento("cliente");
+                if (clienteSelecionadoInfo) clienteSelecionadoInfo.style.display = "block";
+            }
+            if (usuarioIdInput && usuarioIdInput.value && tipoFuncionario) {
+                tipoFuncionario.checked = true;
+                toggleTipoOrcamento("funcionario");
+                if (usuarioSelecionadoInfo) usuarioSelecionadoInfo.style.display = "block";
+            }
 
-    tipoOrcamento.addEventListener("change", () => {
-      outroContainer.style.display =
-        tipoOrcamento.value === "Outros" ? "block" : "none";
-    });
+            // Fechar resultados ao clicar fora
+            document.addEventListener("click", (e) => {
+                const clienteSearchTerm = document.getElementById("clienteSearchTerm");
+                const clienteSearchResults = document.getElementById("clienteSearchResults");
+                const usuarioSearchTerm = document.getElementById("usuarioSearchTerm");
+                const usuarioSearchResults = document.getElementById("usuarioSearchResults");
+                
+                if (clienteSearchTerm && clienteSearchResults) {
+                    if (!clienteSearchTerm.contains(e.target) && !clienteSearchResults.contains(e.target)) {
+                        clienteSearchResults.style.display = "none";
+                    }
+                }
+                if (usuarioSearchTerm && usuarioSearchResults) {
+                    if (!usuarioSearchTerm.contains(e.target) && !usuarioSearchResults.contains(e.target)) {
+                        usuarioSearchResults.style.display = "none";
+                    }
+                }
+            });
+            // Busca de orçamentos
+            const buscaOrcamento = document.getElementById("buscaOrcamento");
+            const buscarOrcamentoBtn = document.getElementById("buscarOrcamentoBtn");
+            const limparBuscaOrcamentoBtn = document.getElementById("limparBuscaOrcamentoBtn");
+            const orcamentosTableBody = document.getElementById("orcamentosTableBody");
 
-    valorOrcamento.addEventListener("input", calcularICMS);
-    icmsEstados.addEventListener("change", calcularICMS);
-
-    usuarioSelect.addEventListener("change", async () => {
-      const id = usuarioSelect.value;
-      if (!id) {
-        document.getElementById("emailUsuario").value = "";
-        document.getElementById("cpfUsuario").value = "";
-        document.getElementById("telefoneUsuario").value = "";
-        document.getElementById("enderecoUsuario").value = "";
+            if (buscarOrcamentoBtn && buscaOrcamento && orcamentosTableBody) {
+                buscarOrcamentoBtn.addEventListener("click", async () => {
+                    const termo = buscaOrcamento.value.trim();
+                    if (termo.length < 2) {
+                        Toast.warning("Digite pelo menos 2 caracteres para buscar.");
         return;
       }
-      try {
-        const response = await fetch(`/usuarios/pesquisaid/${id}`);
-        if (!response.ok) throw new Error("Erro ao buscar usuário");
-        const usuario = await response.json();
-        document.getElementById("emailUsuario").value = usuario.email || "";
-        document.getElementById("cpfUsuario").value = usuario.cpf || "";
-        document.getElementById("telefoneUsuario").value =
-          usuario.telefone || "";
-        document.getElementById("enderecoUsuario").value =
-          usuario.endereco || "";
+                    Loading.show();
+                    try {
+                        const response = await fetch(`/orcamentos/buscarporDescricao?descricao=${encodeURIComponent(termo)}`);
+                        if (!response.ok) throw new Error("Erro ao buscar orçamentos");
+                        const orcamentos = await response.json();
+                        
+                        orcamentosTableBody.innerHTML = "";
+                        if (orcamentos.length === 0) {
+                            orcamentosTableBody.innerHTML = "<tr><td colspan='8' class='empty-state'><i class='fa-solid fa-search'></i><div>Nenhum orçamento encontrado.</div></td></tr>";
+                            Toast.info("Nenhum orçamento encontrado");
+                        } else {
+                            orcamentos.forEach(orc => {
+                                const valorBase = parseFloat(orc.valorOrcamento || 0);
+                                const valorIcms = parseFloat(orc.valorICMS || 0);
+                                const total = valorBase + valorIcms;
+                                
+                                const row = document.createElement("tr");
+                                row.innerHTML = `
+                                    <td>${orc.id}</td>
+                                    <td>${orc.usuario ? (orc.usuario.nomeUsuario || 'N/A') : 'N/A'}</td>
+                                    <td>${orc.cliente ? (orc.cliente.nome || 'N/A') : 'N/A'}</td>
+                                    <td>${orc.dataOrcamento || 'N/A'}</td>
+                                    <td>${orc.descricao || 'N/A'}</td>
+                                    <td>R$ ${valorBase.toFixed(2).replace('.', ',')}</td>
+                                    <td>R$ ${valorIcms.toFixed(2).replace('.', ',')}</td>
+                                    <td>R$ ${total.toFixed(2).replace('.', ',')}</td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <a href="/orcamentos/editar/${orc.id}" class="btn btn-warning btn-sm"><i class="fa-solid fa-pen-to-square"></i> Editar</a>
+                                            <a href="/orcamentos/delete/${orc.id}" class="btn btn-danger btn-sm delete-btn" 
+                                               data-nome="Orçamento #${orc.id}"
+                                               onclick="return confirmDelete(event, this.dataset.nome)">
+                                                <i class="fa-solid fa-trash"></i> Excluir
+                                            </a>
+                                        </div>
+                                    </td>
+                                `;
+                                orcamentosTableBody.appendChild(row);
+                            });
+                            Toast.success(`${orcamentos.length} orçamento(s) encontrado(s)`);
+                        }
       } catch (error) {
-        alert("Erro ao carregar dados do usuário.");
-      }
-    });
+                        console.error("Erro na busca:", error);
+                        Toast.error("Erro ao buscar orçamentos.");
+                    } finally {
+                        Loading.hide();
+                    }
+                });
 
-    // --- Funções de PDF/Imagem (sem alteração) ---
-    async function gerarPDF() {
+                limparBuscaOrcamentoBtn?.addEventListener("click", () => {
+                    buscaOrcamento.value = "";
+                    window.location.href = "/orcamentos";
+                });
+            }
+
+            // Confirmação de exclusão
+            window.confirmDelete = function(event, nome) {
+                event.preventDefault();
+                const href = event.target.closest('a').href;
+                Confirm.show(`Tem certeza que deseja excluir ${nome}? Esta ação não pode ser desfeita.`, function() {
+                    Loading.show();
+                    window.location.href = href;
+                });
+                return false;
+            };
+
+            // Gerar PDF
+            window.gerarPDF = async function() {
+                try {
+                    Loading.show();
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
-      const element = document.getElementById("orcamentoArea");
+                    const element = document.getElementById("orcamentoForm");
       const canvas = await html2canvas(element);
       const imgData = canvas.toDataURL("image/png");
       const pdfWidth = doc.internal.pageSize.getWidth();
       const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
       doc.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
       doc.save("orcamento.pdf");
-    }
+                    Toast.success("PDF gerado com sucesso!");
+                } catch (error) {
+                    console.error("Erro ao gerar PDF:", error);
+                    Toast.error("Erro ao gerar PDF");
+                } finally {
+                    Loading.hide();
+                }
+            };
 
-    async function gerarImagem() {
-      const element = document.getElementById("orcamentoArea");
+            // Gerar Imagem
+            window.gerarImagem = async function() {
+                try {
+                    Loading.show();
+                    const element = document.getElementById("orcamentoForm");
       const canvas = await html2canvas(element);
       const imgData = canvas.toDataURL("image/png");
       const link = document.createElement("a");
       link.download = "orcamento.png";
       link.href = imgData;
       link.click();
-    }
-
-    // ======== LÓGICA DE BUSCA DE CLIENTE (NOVA) ========
-    const clienteSearchTerm = document.getElementById("clienteSearchTerm");
-    const searchClienteButton = document.getElementById("searchClienteButton");
-    const clienteSearchResults = document.getElementById(
-      "clienteSearchResults"
-    );
-    const clienteIdInput = document.getElementById("clienteIdInput"); // O input hidden
-    const nomeCliente = document.getElementById("nomeCliente");
-    const cpfCliente = document.getElementById("cpfCliente");
-    const clienteSelecionadoInfo = document.getElementById(
-      "clienteSelecionadoInfo"
-    );
-
-    // 1. Evento de clique no botão "Pesquisar"
-    searchClienteButton.addEventListener("click", async () => {
-      const searchTerm = clienteSearchTerm.value;
-      if (searchTerm.length < 2) {
-        alert("Digite pelo menos 2 caracteres para pesquisar.");
-        return;
-      }
-
-      try {
-        const response = await fetch(
-          `/clientes/buscarpornome?nome=${searchTerm}`
-        );
-        if (!response.ok) throw new Error("Erro ao buscar clientes");
-
-        const clientes = await response.json();
-        clienteSearchResults.innerHTML = ""; // Limpa resultados anteriores
-
-        if (clientes.length === 0) {
-          clienteSearchResults.innerHTML =
-            "<div style='padding: 10px; color: var(--text-muted);'>Nenhum cliente encontrado.</div>";
-          return;
-        }
-
-        // 2. Cria os resultados clicáveis (como no PDF)
-        clientes.forEach((cliente) => {
-          const resultDiv = document.createElement("div");
-          resultDiv.innerHTML = `${cliente.nome} (CPF: ${cliente.cpf})`;
-          resultDiv.className = "cliente-result-item"; // Para aplicar CSS
-
-          // Armazena os dados no próprio elemento
-          resultDiv.dataset.clienteId = cliente.id;
-          resultDiv.dataset.clienteNome = cliente.nome;
-          resultDiv.dataset.clienteCpf = cliente.cpf;
-
-          // 3. Evento de clique no resultado
-          resultDiv.addEventListener("click", () => {
-            selecionarCliente(resultDiv.dataset);
-          });
-
-          clienteSearchResults.appendChild(resultDiv);
-        });
+                    Toast.success("Imagem gerada com sucesso!");
       } catch (error) {
-        console.error("Erro na busca de clientes:", error);
-        alert("Falha ao buscar clientes.");
-      }
-    });
-
-    // 4. Função para popular os campos (autofill)
-    function selecionarCliente(clienteData) {
-      // Popula os campos readonly de "Nome (Cliente)" e "CPF (Cliente)"
-      nomeCliente.value = clienteData.clienteNome;
-      cpfCliente.value = clienteData.clienteCpf;
-
-      // Popula o input hidden para o formulário
-      clienteIdInput.value = clienteData.clienteId;
-
-      // Exibe o bloco de informações do cliente
-      clienteSelecionadoInfo.style.display = "grid";
-
-      // Limpa os resultados da pesquisa
-      clienteSearchResults.innerHTML = "";
-      clienteSearchTerm.value = ""; // Limpa o campo de busca
-    }
+                    console.error("Erro ao gerar imagem:", error);
+                    Toast.error("Erro ao gerar imagem");
+                } finally {
+                    Loading.hide();
+                }
+            };
+        }); // Fim do DOMContentLoaded
 </script>
 </body>
 </html>

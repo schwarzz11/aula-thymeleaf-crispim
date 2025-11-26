@@ -12,7 +12,23 @@ public class UsuarioService {
     @Autowired
     private UsuarioRepository usuarioRepository;
 
-    public List<UsuarioModel> buscarUsuario() { return usuarioRepository.findAll(); }
+    /**
+     * Busca todos os usuários.
+     */
+    public List<UsuarioModel> buscarTodosUsuarios() {
+        return usuarioRepository.findAll();
+    }
+
+    /**
+     * Busca usuários pelo nome (busca parcial).
+     * Substitui o método buscarUsuario() que usava findAll().
+     */
+    public List<UsuarioModel> buscarUsuarioPorNome(String nome) {
+        if (nome == null || nome.trim().isEmpty()) {
+            return List.of();
+        }
+        return usuarioRepository.findByNomeUsuarioContaining(nome);
+    }
 
     public UsuarioModel buscaId(Long id) { return usuarioRepository.findById(id).orElse(null); }
 

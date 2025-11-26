@@ -3,206 +3,546 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema de Orçamentos — Cadastro de Clientes</title>
-
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+    <title>Sistema de Orçamentos — Clientes</title>
+    <meta th:if="${success}" name="flash-success" th:content="${success}"/>
+    <meta th:if="${error}" name="flash-error" th:content="${error}"/>
+    <meta th:if="${info}" name="flash-info" th:content="${info}"/>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
+    <link rel="stylesheet" href="/css/common.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <style>
-        :root {
-            --bg-dark: #0d1117;
-            --card-bg: #181c24;
-            --accent: #11f0c0;
-            --primary: #1e90ff;
-            --text-light: #f3f4f6;
-            --text-muted: #c7cad1;
-            --danger: #ff4d4d;
-            --radius: 14px;
-        }
-
-        * { box-sizing: border-box; font-family: "Inter", sans-serif; }
-        body {
+        * {
             margin: 0;
-            background: linear-gradient(-45deg, #0b0e13, #111722, #161d2c, #0a0d13);
-            background-size: 400% 400%;
-            animation: gradientMove 14s ease infinite;
-            color: var(--text-light);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1e293b;
+            --dark-light: #334155;
+            --dark-lighter: #475569;
+            --light: #f8fafc;
+            --text: #0f172a;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
-        }
-
-        @keyframes gradientMove {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        header {
-            width: 100%;
-            padding: 2rem 0;
-            text-align: center;
-            background: linear-gradient(90deg, #0f2733, #12313e, #0d2737);
-            border-bottom: 2px solid rgba(17, 240, 192, 0.3);
-            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
-        }
-
-        header h1 {
-            font-size: 2rem;
-            font-weight: 600;
-            color: #ffffff;
-            letter-spacing: 0.5px;
-        }
-
-        main {
-            width: 95%;
-            max-width: 900px;
-            background: var(--card-bg);
-            border-radius: var(--radius);
             padding: 2rem;
-            margin: 2rem 0;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+            color: var(--text);
         }
 
-        h2 {
-            text-align: center;
-            color: var(--accent);
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header h1 i {
+            color: var(--primary);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card-title i {
+            color: var(--primary);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
             margin-bottom: 1.5rem;
         }
 
-        form {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1.2rem;
-            margin-bottom: 2rem;
-        }
-
-        label {
+        .form-group {
             display: flex;
-            align-items: center;
-            gap: 6px;
-            font-weight: 600;
-            color: var(--text-light);
+            flex-direction: column;
         }
 
-        input {
-            width: 100%;
-            background: #1d2230;
-            color: #fff;
-            border: 1px solid #2c3242;
-            border-radius: 10px;
-            padding: 10px;
+        .form-group label {
+            font-weight: 500;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .form-group label i {
+            margin-right: 0.5rem;
+            color: var(--primary);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
             font-size: 1rem;
-            transition: 0.3s;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+            background: white;
+            color: var(--text);
         }
 
-        input:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 6px var(--accent);
+        .form-group input:hover,
+        .form-group select:hover,
+        .form-group textarea:hover {
+            border-color: var(--primary-light);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
             outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
         }
 
         .btn {
+            padding: 0.875rem 1.75rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
             display: inline-flex;
             align-items: center;
-            justify-content: center;
-            gap: 6px;
-            border: none;
-            border-radius: 8px;
-            padding: 10px 18px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: 0.25s;
-            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
-            font-size: 0.9rem;
-            margin-top: 10px;
-            text-decoration: none; /* Garante que links pareçam botões */
+            gap: 0.5rem;
+            text-decoration: none;
+            box-shadow: var(--shadow);
         }
 
-        .btn-primary { background-color: var(--primary); color: #fff; }
-        .btn-primary:hover { background-color: #1b7ed8; transform: translateY(-1px); }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-primary:hover,
+        .btn-secondary:hover,
+        .btn-danger:hover,
+        .btn-warning:hover,
+        .btn-export:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            border-radius: 8px;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            background: var(--light);
+            padding: 1.25rem;
+            border-radius: 16px;
+            border: 2px solid var(--border);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .search-container input {
+            flex: 1;
+            min-width: 250px;
+            border: 2px solid var(--border);
+            background: white;
+            padding: 0.875rem 1rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-container input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 16px;
+            border: 2px solid var(--border);
+        }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 1rem;
-            border-radius: 10px;
-            overflow: hidden;
+            background: white;
         }
 
-        th, td {
+        thead {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        }
+
+        thead th {
+            padding: 1rem;
             text-align: left;
-            padding: 12px;
-        }
-
-        th {
-            background: #242a38;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            font-size: 0.8rem;
-        }
-
-        tr:nth-child(even) { background: #1b202d; }
-        tr:hover { background: #272e3f; transition: 0.3s; }
-
-        .btn-edit, .btn-delete {
-            padding: 6px 14px;
-            border-radius: 8px;
-            font-size: 0.85rem;
+            color: white;
             font-weight: 600;
-            border: none;
-            cursor: pointer;
-            margin-right: 6px;
-            text-decoration: none;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
         }
 
-        .btn-edit { background-color: #00d4aa; color: #fff; }
-        .btn-edit:hover { background-color: #00b893; }
+        tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background 0.2s ease;
+        }
 
-        .btn-delete { background-color: #ff4d4d; color: #fff; }
-        .btn-delete:hover { background-color: #e03c3c; }
+        tbody tr:hover {
+            background: var(--light);
+        }
 
-        footer {
-            margin: 2rem 0;
+        tbody td {
+            padding: 1rem;
+            color: var(--dark);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .result-container {
+            position: relative;
+        }
+
+        .relatorio-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .relatorio-section p {
+            color: var(--text-light);
+            margin-bottom: 1rem;
+        }
+
+        .relatorio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .relatorio-resultado {
+            display: none;
+            background: var(--light);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 2px solid var(--border);
+            margin-top: 1.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.25rem;
+            border-radius: 12px;
             text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-card .label {
+            color: var(--text-light);
             font-size: 0.9rem;
-            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .value {
+            color: var(--primary);
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .selecionado-box {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            font-weight: 600;
+        }
+
+        .result-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            margin-top: 0.5rem;
+            max-height: 220px;
+            overflow-y: auto;
+            z-index: 20;
+            display: none;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .result-item {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.2s ease;
+        }
+
+        .result-item:hover {
+            background: var(--light);
+        }
+
+        .export-section {
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn-export {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .chart-container {
+            margin-top: 2rem;
+            background: white;
+            border-radius: 16px;
+            padding: 1rem;
+            border: 2px solid var(--border);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-light);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--border);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
-<body>
-<header>
-    <h1><i class="fa-solid fa-briefcase"></i> Cadastro de Clientes</h1>
-</header>
+<body th:attr="data-flash-success=${success}, data-flash-error=${error}, data-flash-info=${info}">
+    <div class="container">
+        <div class="header">
+            <h1><i class="fa-solid fa-briefcase"></i> Gestão de Clientes</h1>
+            <div class="nav-buttons">
+                <a th:href="@{/usuarios}" class="btn btn-primary"><i class="fa-solid fa-users"></i> Usuários</a>
+                <a th:href="@{/orcamentos}" class="btn btn-primary"><i class="fa-solid fa-file-invoice-dollar"></i> Orçamentos</a>
+            </div>
+        </div>
 
-<main>
-
-    <div style="text-align: center; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid #2c3242;">
-        <a th:href="@{/usuarios}" class="btn btn-primary" style="margin-top: 0;"><i class="fa-solid fa-users"></i> Ir para Usuários</a>
-        <a th:href="@{/orcamentos}" class="btn btn-primary" style="margin-top: 0;"><i class="fa-solid fa-file-invoice-dollar"></i> Ir para Orçamentos</a>
-    </div>
-    <h2><i class="fa-solid fa-user-plus"></i> Cadastrar / Atualizar Cliente</h2>
+        <div class="card">
+            <h2 class="card-title"><i class="fa-solid fa-user-plus"></i> Cadastrar / Atualizar Cliente</h2>
     <form id="clienteForm" th:action="@{/clientes}" th:object="${clienteModel}" method="post">
-
         <input type="hidden" th:field="*{id}">
-
-        <div>
+                <div class="form-grid">
+                    <div class="form-group">
             <label><i class="fa-solid fa-user"></i> Nome</label>
             <input type="text" th:field="*{nome}" placeholder="Digite o nome completo" required>
         </div>
-        <div>
+                    <div class="form-group">
             <label><i class="fa-solid fa-id-card"></i> CPF</label>
-            <input type="text" th:field="*{cpf}" placeholder="000.000.000-00" required>
+                        <input type="text" id="cpf" th:field="*{cpf}" placeholder="000.000.000-00" maxlength="14" required>
+                    </div>
+                </div>
+                <div style="text-align: center; margin-top: 1.5rem;">
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Salvar Cliente</button>
+                </div>
+            </form>
         </div>
 
-        <div style="grid-column:1/-1; text-align:center;">
-            <button class="btn btn-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> Salvar Cliente</button>
+        <div class="relatorio-section">
+            <h2 class="card-title"><i class="fa-solid fa-chart-line"></i> Relatório de Gastos</h2>
+            <p>Selecione um cliente <strong>ou</strong> um funcionário responsável para gerar o relatório com os filtros desejados.</p>
+            <div class="relatorio-grid" id="relatorioFiltros">
+                <div class="form-group result-container">
+                    <label><i class="fa-solid fa-user"></i> Buscar Cliente</label>
+                    <input type="text" id="clienteBuscaRelatorio" placeholder="Digite o nome do cliente">
+                    <div id="clientesResultados" class="result-list"></div>
+                    <input type="hidden" id="clienteIdRelatorio">
+                    <div id="clienteRelatorioSelecionado" class="selecionado-box" style="display: none;">
+                        <strong id="clienteRelatorioNome"></strong>
+                    </div>
+                </div>
+                <div class="form-group result-container">
+                    <label><i class="fa-solid fa-user-tie"></i> Buscar Funcionário</label>
+                    <input type="text" id="usuarioBuscaRelatorio" placeholder="Digite o nome do funcionário">
+                    <div id="usuariosResultadosRelatorio" class="result-list"></div>
+                    <input type="hidden" id="usuarioIdRelatorio">
+                    <div id="usuarioRelatorioSelecionado" class="selecionado-box" style="display: none;">
+                        <strong id="usuarioRelatorioNome"></strong>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label><i class="fa-solid fa-calendar"></i> Data Início</label>
+                    <input type="date" id="dataInicioRelatorio">
+                </div>
+                <div class="form-group">
+                    <label><i class="fa-solid fa-calendar"></i> Data Fim</label>
+                    <input type="date" id="dataFimRelatorio">
+                </div>
+                <div class="form-group">
+                    <label><i class="fa-solid fa-dollar-sign"></i> Valor Mínimo</label>
+                    <input type="number" step="0.01" id="valorMinRelatorio" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label><i class="fa-solid fa-dollar-sign"></i> Valor Máximo</label>
+                    <input type="number" step="0.01" id="valorMaxRelatorio" placeholder="0.00">
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 1rem;">
+                <button type="button" id="gerarRelatorioBtn" class="btn btn-primary"><i class="fa-solid fa-chart-bar"></i> Gerar Relatório</button>
+                <button type="button" id="limparRelatorioBtn" class="btn btn-secondary"><i class="fa-solid fa-eraser"></i> Limpar</button>
         </div>
-    </form>
 
-    <h2><i class="fa-solid fa-list"></i> Clientes Cadastrados</h2>
+            <div id="relatorioResultado" class="relatorio-resultado">
+                <h3 style="margin-bottom: 1rem; color: var(--dark);">Resultado do Relatório</h3>
+                <div class="relatorio-grid">
+                    <div class="stat-card">
+                        <div class="label">Total Gasto</div>
+                        <div id="totalGasto" class="value">R$ 0,00</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">Quantidade de Orçamentos</div>
+                        <div id="quantidadeOrcamentos" class="value">0</div>
+                    </div>
+                </div>
+                <div class="table-container" style="margin-top: 1.5rem;">
     <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Data</th>
+                                <th>Descrição</th>
+                                <th>Valor</th>
+                                <th>ICMS</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="relatorioOrcamentosBody"></tbody>
+                    </table>
+                </div>
+                <div class="export-section">
+                    <button type="button" class="btn-export" onclick="exportToPDF('relatorioResultado', 'relatorio-gastos.pdf')">
+                        <i class="fa-solid fa-file-pdf"></i> Exportar para PDF
+                    </button>
+                </div>
+                <div id="chartContainer" class="chart-container" style="display: none;">
+                    <canvas id="relatorioChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title"><i class="fa-solid fa-list"></i> Clientes Cadastrados</h2>
+            <div class="search-container">
+                <input type="text" id="buscaCliente" placeholder="Buscar cliente por nome...">
+                <button type="button" id="buscarClienteBtn" class="btn btn-primary"><i class="fa-solid fa-search"></i> Buscar</button>
+                <button type="button" id="limparBuscaBtn" class="btn btn-secondary"><i class="fa-solid fa-times"></i> Limpar</button>
+            </div>
+            <div class="table-container">
+                <table id="clientesTable">
         <thead>
         <tr>
             <th>ID</th>
@@ -211,21 +551,517 @@
             <th>Ações</th>
         </tr>
         </thead>
-        <tbody>
+                    <tbody id="clientesTableBody">
         <tr th:each="c : ${clientes}">
             <td th:text="${c.id}"></td>
             <td th:text="${c.nome}"></td>
             <td th:text="${c.cpf}"></td>
             <td>
-                <a th:href="@{/clientes/editar/{id}(id=${c.id})}" class="btn-edit"><i class="fa-solid fa-pen-to-square"></i> Editar</a>
-                <a th:href="@{/clientes/delete/{id}(id=${c.id})}" class="btn-delete"><i class="fa-solid fa-trash"></i> Excluir</a>
+                                <div class="btn-group">
+                                    <a th:href="@{/clientes/editar/{id}(id=${c.id})}" class="btn btn-warning btn-sm"><i class="fa-solid fa-pen-to-square"></i> Editar</a>
+                                    <a th:href="@{/clientes/delete/{id}(id=${c.id})}" class="btn btn-danger btn-sm delete-btn" 
+                                       th:data-nome="${c.nome}"
+                                       onclick="return confirmDelete(event, this.dataset.nome)">
+                                        <i class="fa-solid fa-trash"></i> Excluir
+                                    </a>
+                                </div>
             </td>
         </tr>
         </tbody>
     </table>
-</main>
+            </div>
+        </div>
+    </div>
 
-<footer>© 2025 • Sistema de Orçamentos • Desenvolvido por Rogélio Claro</footer>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="/js/common.js"></script>
+    <script th:inline="javascript">
+        (function initFlashMessages() {
+            function sanitize(value) {
+                if (!value) return '';
+                const trimmed = value.trim();
+                if (!trimmed || trimmed === 'null' || trimmed === 'undefined') {
+                    return '';
+                }
+                return trimmed;
+            }
 
+            function getDatasetValue(key) {
+                if (!document.body || !document.body.dataset) return '';
+                return sanitize(document.body.dataset[key]);
+            }
+
+            function getMetaValue(name) {
+                const meta = document.querySelector(`meta[name="${name}"]`);
+                return sanitize(meta ? meta.getAttribute('content') : '');
+            }
+
+            function showFlashMessages() {
+                if (typeof Toast === 'undefined') {
+                    setTimeout(showFlashMessages, 150);
+                    return;
+                }
+                
+                const successMessage = getDatasetValue('flashSuccess') || getMetaValue('flash-success');
+                const errorMessage = getDatasetValue('flashError') || getMetaValue('flash-error');
+                const infoMessage = getDatasetValue('flashInfo') || getMetaValue('flash-info');
+
+                if (successMessage) Toast.success(successMessage);
+                if (errorMessage) Toast.error(errorMessage);
+                if (infoMessage) Toast.info(infoMessage);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', showFlashMessages);
+            } else {
+                showFlashMessages();
+            }
+        })();
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initCpfMask();
+            initRelatorioSection();
+            initClienteListaBusca();
+            initConfirmacaoExclusao();
+        });
+
+        function initCpfMask() {
+            const cpfInput = document.getElementById("cpf");
+            if (!cpfInput) return;
+            cpfInput.addEventListener("input", function(event) {
+                event.target.value = mascaraCPF(event.target.value);
+            });
+        }
+
+        function mascaraCPF(cpf) {
+            if (!cpf) return "";
+            cpf = cpf.replace(/\D/g, '');
+            cpf = cpf.replace(/(\d{3})(\d)/, '$1.$2');
+            cpf = cpf.replace(/(\d{3})(\d)/, '$1.$2');
+            cpf = cpf.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+            return cpf;
+        }
+
+        function initRelatorioSection() {
+            const refs = {
+                clienteBuscaInput: document.getElementById("clienteBuscaRelatorio"),
+                clientesResultados: document.getElementById("clientesResultados"),
+                clienteIdInput: document.getElementById("clienteIdRelatorio"),
+                clienteSelecionadoBox: document.getElementById("clienteRelatorioSelecionado"),
+                clienteSelecionadoNome: document.getElementById("clienteRelatorioNome"),
+                usuarioBuscaInput: document.getElementById("usuarioBuscaRelatorio"),
+                usuariosResultados: document.getElementById("usuariosResultadosRelatorio"),
+                usuarioIdInput: document.getElementById("usuarioIdRelatorio"),
+                usuarioSelecionadoBox: document.getElementById("usuarioRelatorioSelecionado"),
+                usuarioSelecionadoNome: document.getElementById("usuarioRelatorioNome"),
+                dataInicio: document.getElementById("dataInicioRelatorio"),
+                dataFim: document.getElementById("dataFimRelatorio"),
+                valorMin: document.getElementById("valorMinRelatorio"),
+                valorMax: document.getElementById("valorMaxRelatorio"),
+                gerarBtn: document.getElementById("gerarRelatorioBtn"),
+                limparBtn: document.getElementById("limparRelatorioBtn"),
+                relatorioResultado: document.getElementById("relatorioResultado"),
+                totalGasto: document.getElementById("totalGasto"),
+                quantidadeOrcamentos: document.getElementById("quantidadeOrcamentos"),
+                relatorioOrcamentosBody: document.getElementById("relatorioOrcamentosBody"),
+                chartContainer: document.getElementById("chartContainer")
+            };
+
+            if (!refs.gerarBtn || !refs.limparBtn) {
+                return;
+            }
+
+            let relatorioChart = null;
+
+            const buscarClientesRelatorio = debounce(async (termo) => {
+                if (!refs.clientesResultados) return;
+                if (!termo || termo.length < 2) {
+                    refs.clientesResultados.style.display = "none";
+                    return;
+                }
+                try {
+                    const response = await fetch(`/clientes/buscarpornome?nome=${encodeURIComponent(termo)}`);
+                    if (!response.ok) throw new Error("Erro ao buscar clientes");
+                    const clientes = await response.json();
+
+                    if (!clientes.length) {
+                        refs.clientesResultados.innerHTML = "<div style='padding: 1rem; color: var(--text-light);'>Nenhum cliente encontrado.</div>";
+                        refs.clientesResultados.style.display = "block";
+                        return;
+                    }
+                    
+                    refs.clientesResultados.innerHTML = "";
+                    clientes.forEach(c => {
+                        const div = document.createElement("div");
+                        div.className = "result-item";
+                        div.textContent = c.cpf ? `${c.nome} (CPF: ${c.cpf})` : c.nome;
+                        div.addEventListener("click", () => {
+                            if (refs.clienteIdInput) refs.clienteIdInput.value = c.id;
+                            if (refs.clienteSelecionadoNome) refs.clienteSelecionadoNome.textContent = c.nome;
+                            if (refs.clienteSelecionadoBox) refs.clienteSelecionadoBox.style.display = "block";
+                            refs.clientesResultados.style.display = "none";
+                            if (refs.clienteBuscaInput) refs.clienteBuscaInput.value = "";
+                            if (refs.usuarioIdInput) refs.usuarioIdInput.value = "";
+                            if (refs.usuarioSelecionadoBox) refs.usuarioSelecionadoBox.style.display = "none";
+                        });
+                        refs.clientesResultados.appendChild(div);
+                    });
+                    refs.clientesResultados.style.display = "block";
+                } catch (error) {
+                    console.error("Erro na busca de clientes:", error);
+                    Toast.error("Erro ao buscar clientes");
+                }
+            }, 300);
+
+            const buscarUsuariosRelatorio = debounce(async (termo) => {
+                if (!refs.usuariosResultados) return;
+                if (!termo || termo.length < 2) {
+                    refs.usuariosResultados.style.display = "none";
+                    return;
+                }
+                try {
+                    const response = await fetch(`/usuarios/buscarpornome?nome=${encodeURIComponent(termo)}`);
+                    if (!response.ok) throw new Error("Erro ao buscar funcionários");
+                    const usuarios = await response.json();
+
+                    if (!usuarios.length) {
+                        refs.usuariosResultados.innerHTML = "<div style='padding: 1rem; color: var(--text-light);'>Nenhum funcionário encontrado.</div>";
+                        refs.usuariosResultados.style.display = "block";
+                        return;
+                    }
+                    
+                    refs.usuariosResultados.innerHTML = "";
+                    usuarios.forEach(u => {
+                        const div = document.createElement("div");
+                        div.className = "result-item";
+                        div.innerHTML = `<strong>${u.nomeUsuario}</strong> ${u.email ? '<span style="color: var(--text-light);">(' + u.email + ')</span>' : ''}`;
+                        div.addEventListener("click", () => {
+                            if (refs.usuarioIdInput) refs.usuarioIdInput.value = u.id;
+                            if (refs.usuarioSelecionadoNome) refs.usuarioSelecionadoNome.textContent = u.nomeUsuario;
+                            if (refs.usuarioSelecionadoBox) refs.usuarioSelecionadoBox.style.display = "block";
+                            refs.usuariosResultados.style.display = "none";
+                            if (refs.usuarioBuscaInput) refs.usuarioBuscaInput.value = "";
+                            if (refs.clienteIdInput) refs.clienteIdInput.value = "";
+                            if (refs.clienteSelecionadoBox) refs.clienteSelecionadoBox.style.display = "none";
+                        });
+                        refs.usuariosResultados.appendChild(div);
+                    });
+                    refs.usuariosResultados.style.display = "block";
+                } catch (error) {
+                    console.error("Erro na busca de funcionários:", error);
+                    Toast.error("Erro ao buscar funcionários");
+                }
+            }, 300);
+
+            if (refs.clienteBuscaInput) {
+                refs.clienteBuscaInput.addEventListener("input", (event) => {
+                    buscarClientesRelatorio(event.target.value.trim());
+                });
+                refs.clienteBuscaInput.addEventListener("focus", () => {
+                    const termo = refs.clienteBuscaInput.value.trim();
+                    if (termo.length >= 2) buscarClientesRelatorio(termo);
+                });
+            }
+
+            if (refs.usuarioBuscaInput) {
+                refs.usuarioBuscaInput.addEventListener("input", (event) => {
+                    buscarUsuariosRelatorio(event.target.value.trim());
+                });
+                refs.usuarioBuscaInput.addEventListener("focus", () => {
+                    const termo = refs.usuarioBuscaInput.value.trim();
+                    if (termo.length >= 2) buscarUsuariosRelatorio(termo);
+                });
+            }
+
+            document.addEventListener("click", (event) => {
+                if (refs.clienteBuscaInput && refs.clientesResultados &&
+                    !refs.clientesResultados.contains(event.target) &&
+                    event.target !== refs.clienteBuscaInput) {
+                    refs.clientesResultados.style.display = "none";
+                }
+                if (refs.usuarioBuscaInput && refs.usuariosResultados &&
+                    !refs.usuariosResultados.contains(event.target) &&
+                    event.target !== refs.usuarioBuscaInput) {
+                    refs.usuariosResultados.style.display = "none";
+                }
+            });
+
+            refs.gerarBtn.addEventListener("click", async () => {
+                const clienteId = refs.clienteIdInput?.value.trim() || "";
+                const usuarioId = refs.usuarioIdInput?.value.trim() || "";
+
+                if (!clienteId && !usuarioId) {
+                    Toast.warning("Selecione um cliente ou um funcionário antes de gerar.");
+                    return;
+                }
+                if (clienteId && usuarioId) {
+                    Toast.warning("Escolha apenas um filtro por vez (cliente ou funcionário).");
+                    return;
+                }
+                
+                const dataInicio = refs.dataInicio?.value || "";
+                const dataFim = refs.dataFim?.value || "";
+                const valorMin = refs.valorMin?.value || "";
+                const valorMax = refs.valorMax?.value || "";
+
+                const params = new URLSearchParams();
+                let url = "";
+                Loading.show();
+
+                if (clienteId) {
+                    params.append("clienteId", clienteId);
+                    if (dataInicio && dataFim) {
+                        url = "/clientes/relatorio/datas";
+                        params.append("dataInicio", dataInicio);
+                        params.append("dataFim", dataFim);
+                    } else if (valorMin || valorMax) {
+                        url = "/clientes/relatorio/valores";
+                        params.append("valorMin", valorMin || "0");
+                        params.append("valorMax", valorMax || "999999999");
+                    } else {
+                        url = "/clientes/relatorio/datas";
+                        const hoje = new Date().toISOString().split("T")[0];
+                        params.append("dataInicio", "2000-01-01");
+                        params.append("dataFim", hoje);
+                    }
+                } else {
+                    params.append("usuarioId", usuarioId);
+                    if (dataInicio && dataFim) {
+                        url = "/clientes/relatorio/usuario/datas";
+                        params.append("dataInicio", dataInicio);
+                        params.append("dataFim", dataFim);
+                    } else if (valorMin || valorMax) {
+                        url = "/clientes/relatorio/usuario/valores";
+                        params.append("valorMin", valorMin || "0");
+                        params.append("valorMax", valorMax || "999999999");
+                    } else {
+                        url = "/clientes/relatorio/usuario/datas";
+                        const hoje = new Date().toISOString().split("T")[0];
+                        params.append("dataInicio", "2000-01-01");
+                        params.append("dataFim", hoje);
+                    }
+                }
+
+                try {
+                    const response = await fetch(`${url}?${params.toString()}`);
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        throw new Error(errorText || "Erro ao gerar relatório");
+                    }
+                    const resultado = await response.json();
+                    atualizarRelatorio(resultado);
+                    Toast.success("Relatório gerado com sucesso!");
+                } catch (error) {
+                    console.error("Erro ao gerar relatório:", error);
+                    Toast.error("Erro ao gerar relatório");
+                } finally {
+                    Loading.hide();
+                }
+            });
+
+            refs.limparBtn.addEventListener("click", () => {
+                if (refs.clienteIdInput) refs.clienteIdInput.value = "";
+                if (refs.usuarioIdInput) refs.usuarioIdInput.value = "";
+                if (refs.clienteBuscaInput) refs.clienteBuscaInput.value = "";
+                if (refs.usuarioBuscaInput) refs.usuarioBuscaInput.value = "";
+                if (refs.dataInicio) refs.dataInicio.value = "";
+                if (refs.dataFim) refs.dataFim.value = "";
+                if (refs.valorMin) refs.valorMin.value = "";
+                if (refs.valorMax) refs.valorMax.value = "";
+                if (refs.clientesResultados) refs.clientesResultados.style.display = "none";
+                if (refs.usuariosResultados) refs.usuariosResultados.style.display = "none";
+                if (refs.clienteSelecionadoBox) refs.clienteSelecionadoBox.style.display = "none";
+                if (refs.usuarioSelecionadoBox) refs.usuarioSelecionadoBox.style.display = "none";
+
+                if (refs.relatorioResultado) refs.relatorioResultado.style.display = "none";
+                if (refs.chartContainer) refs.chartContainer.style.display = "none";
+                if (relatorioChart) {
+                    relatorioChart.destroy();
+                    relatorioChart = null;
+                }
+            });
+
+            function atualizarRelatorio(resultado) {
+                if (refs.totalGasto) {
+                    const total = parseFloat(resultado.totalGasto || 0);
+                    refs.totalGasto.textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+                }
+                if (refs.quantidadeOrcamentos) {
+                    refs.quantidadeOrcamentos.textContent = resultado.quantidade || 0;
+                }
+                if (refs.relatorioOrcamentosBody) {
+                    refs.relatorioOrcamentosBody.innerHTML = "";
+                    if (resultado.orcamentos && resultado.orcamentos.length) {
+                            resultado.orcamentos.forEach(o => {
+                                const valorBase = parseFloat(o.valorOrcamento || o.valor_orcamento || 0);
+                                const valorIcms = parseFloat(o.valorICMS || o.valor_icms || o.valorIcms || 0);
+                                const total = valorBase + valorIcms;
+                                const row = document.createElement("tr");
+                                row.innerHTML = `
+                                    <td>${o.id}</td>
+                                    <td>${o.dataOrcamento || o.data_orcamento || 'N/A'}</td>
+                                    <td>${o.descricao || 'N/A'}</td>
+                                    <td>R$ ${valorBase.toFixed(2).replace('.', ',')}</td>
+                                    <td>R$ ${valorIcms.toFixed(2).replace('.', ',')}</td>
+                                    <td>R$ ${total.toFixed(2).replace('.', ',')}</td>
+                                `;
+                            refs.relatorioOrcamentosBody.appendChild(row);
+                            });
+                            criarGraficoRelatorio(resultado.orcamentos);
+                        if (refs.chartContainer) refs.chartContainer.style.display = "block";
+                        } else {
+                        refs.relatorioOrcamentosBody.innerHTML = "<tr><td colspan='6' class='empty-state'><i class='fa-solid fa-inbox'></i><div>Nenhum orçamento encontrado.</div></td></tr>";
+                        if (refs.chartContainer) refs.chartContainer.style.display = "none";
+                        if (relatorioChart) {
+                            relatorioChart.destroy();
+                            relatorioChart = null;
+                        }
+                    }
+                }
+                if (refs.relatorioResultado) refs.relatorioResultado.style.display = "block";
+            }
+
+            function criarGraficoRelatorio(orcamentos) {
+                const ctx = document.getElementById("relatorioChart");
+                if (!ctx || typeof Chart === "undefined") return;
+                if (relatorioChart) {
+                    relatorioChart.destroy();
+                }
+                const labels = orcamentos.map(o => o.dataOrcamento || o.data_orcamento || 'N/A');
+                const valores = orcamentos.map(o => parseFloat(o.valorOrcamento || o.valor_orcamento || 0));
+                const totais = orcamentos.map(o => {
+                    const base = parseFloat(o.valorOrcamento || o.valor_orcamento || 0);
+                    const icms = parseFloat(o.valorICMS || o.valor_icms || o.valorIcms || 0);
+                    return base + icms;
+                });
+
+                relatorioChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Valor Base',
+                            data: valores,
+                            borderColor: 'rgb(99, 102, 241)',
+                            backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Valor Total',
+                            data: totais,
+                            borderColor: 'rgb(16, 185, 129)',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                            legend: { position: 'top' },
+                            title: { display: true, text: 'Evolução de Gastos' }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                        return 'R$ ' + Number(value).toFixed(2);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            }
+        }
+
+        function initClienteListaBusca() {
+            const buscaCliente = document.getElementById("buscaCliente");
+            const buscarClienteBtn = document.getElementById("buscarClienteBtn");
+            const limparBuscaBtn = document.getElementById("limparBuscaBtn");
+            const clientesTableBody = document.getElementById("clientesTableBody");
+
+            if (!buscarClienteBtn || !clientesTableBody) return;
+
+        const buscarClientesLista = debounce(async (termo) => {
+            Loading.show();
+            try {
+                const response = await fetch(`/clientes/buscarpornome?nome=${encodeURIComponent(termo)}`);
+                    if (!response.ok) throw new Error("Erro ao buscar clientes");
+                const clientes = await response.json();
+                
+                    clientesTableBody.innerHTML = "";
+                    if (!clientes.length) {
+                        clientesTableBody.innerHTML = "<tr><td colspan='4' class='empty-state'><i class='fa-solid fa-inbox'></i><div>Nenhum cliente encontrado.</div></td></tr>";
+                } else {
+                    clientes.forEach(c => {
+                        const row = document.createElement("tr");
+                        row.innerHTML = `
+                            <td>${c.id}</td>
+                            <td>${c.nome}</td>
+                                <td>${c.cpf || ''}</td>
+                            <td>
+                                <div class="btn-group">
+                                    <a href="/clientes/editar/${c.id}" class="btn btn-warning btn-sm"><i class="fa-solid fa-pen-to-square"></i> Editar</a>
+                                        <a href="/clientes/delete/${c.id}" class="btn btn-danger btn-sm delete-btn" data-nome="${c.nome}" onclick="return confirmDelete(event, this.dataset.nome)">
+                                        <i class="fa-solid fa-trash"></i> Excluir
+                                    </a>
+                                </div>
+                            </td>
+                        `;
+                            clientesTableBody.appendChild(row);
+                    });
+                }
+                Toast.info(`${clientes.length} cliente(s) encontrado(s)`);
+            } catch (error) {
+                    console.error("Erro ao buscar clientes:", error);
+                Toast.error("Erro ao buscar clientes");
+            } finally {
+                Loading.hide();
+            }
+            }, 400);
+
+            buscarClienteBtn.addEventListener("click", () => {
+                const termo = buscaCliente?.value.trim() || "";
+                if (termo.length < 2) {
+                Toast.warning("Digite pelo menos 2 caracteres para buscar");
+                return;
+            }
+                buscarClientesLista(termo);
+            });
+
+            if (buscaCliente) {
+                buscaCliente.addEventListener("input", (event) => {
+                    const termo = event.target.value.trim();
+                    if (termo.length >= 2) {
+                        buscarClientesLista(termo);
+                    }
+                });
+            }
+
+            if (limparBuscaBtn) {
+        limparBuscaBtn.addEventListener("click", () => {
+                    if (buscaCliente) buscaCliente.value = "";
+                    window.location.href = "/clientes";
+                });
+            }
+        }
+
+        function initConfirmacaoExclusao() {
+        window.confirmDelete = function(event, nome) {
+            event.preventDefault();
+                const link = event.currentTarget;
+            if (confirm(`Tem certeza que deseja excluir ${nome}? Esta ação não pode ser desfeita.`)) {
+                Loading.show();
+                    window.location.href = link.href;
+            }
+            return false;
+        };
+        }
+    </script>
 </body>
 </html>
+

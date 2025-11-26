@@ -4,6 +4,7 @@ import com.finan.orcamento.model.enums.IcmsEstados;
 import jakarta.persistence.*;
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Objects;
 
 @Entity
@@ -25,6 +26,9 @@ public class OrcamentoModel implements Serializable {
 
     @Column(columnDefinition = "TEXT")
     private String descricao;
+
+    @Column(name="data_orcamento")
+    private LocalDate dataOrcamento;
 
     @ManyToOne
     @JoinColumn(name="usuario_id", referencedColumnName="id")
@@ -58,6 +62,9 @@ public class OrcamentoModel implements Serializable {
 
     public String getDescricao() { return descricao; }
     public void setDescricao(String descricao) { this.descricao = descricao; }
+
+    public LocalDate getDataOrcamento() { return dataOrcamento; }
+    public void setDataOrcamento(LocalDate dataOrcamento) { this.dataOrcamento = dataOrcamento; }
 
     public UsuarioModel getUsuario() { return usuario; }
     public void setUsuario(UsuarioModel usuario) { this.usuario = usuario; }
